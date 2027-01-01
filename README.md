@@ -1,2 +1,5 @@
-# expense-tracker-2
-Personal income &amp; expense tracker web app (Thai) — User 2 separate link
+# กระเป๋าตังค์ส่วนตัว (ลิงก์สำหรับผู้ใช้ที่ 2)
+
+- **เปิดใช้งานผ่านเว็บ:** https://memorypj258.github.io/expense-tracker-2/
+- แยกพื้นที่เก็บข้อมูล (`localStorage`) ออกจากลิงก์แรกโดยสมบูรณ์
+- รองรับติดตั้งเป็นแอปบนมือถือ (PWA) พร้อมไอคอน **฿ สีน้ำเงิน**
