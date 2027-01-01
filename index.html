@@ -370,6 +370,32 @@
         </div>
         <div id="goalsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
       </div>
+
+      <!-- Installments / Debt Payoff Section -->
+      <div class="space-y-3 pt-2 border-t border-[var(--border)]">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">💳 ค่างวด / ผ่อนชำระ</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">ตั้งยอดหนี้รวม (เช่น ผ่อนรถ 500,000) แล้วกดบันทึกยอดและวันที่ชำระเพื่อหักเหลือยอดสุทธิอัตโนมัติ</p>
+          </div>
+          <button id="btnOpenAddInst" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">+ เพิ่มรายการผ่อน</button>
+        </div>
+        <div id="instSummaryBar" class="hidden grid grid-cols-3 gap-2.5">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+            <p class="text-xs text-[var(--muted-foreground)]">ยอดผ่อนรวม</p>
+            <p id="instSumTotal" class="text-sm sm:text-base font-bold tabular-nums">฿0</p>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+            <p class="text-xs text-[var(--muted-foreground)]">จ่ายไปแล้ว</p>
+            <p id="instSumPaid" class="text-sm sm:text-base font-bold tabular-nums text-[var(--success)]">฿0</p>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+            <p class="text-xs text-[var(--muted-foreground)]">คงเหลือสุทธิ</p>
+            <p id="instSumRemain" class="text-sm sm:text-base font-bold tabular-nums text-[var(--error)]">฿0</p>
+          </div>
+        </div>
+        <div id="installmentsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
+      </div>
     </section>
 
     <!-- ==================== TAB 5: TOOLS & GOOGLE SHEETS ==================== -->
@@ -788,6 +814,111 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: ADD / EDIT INSTALLMENT PLAN ==================== -->
+  <div id="instModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="instModalTitle" class="text-base font-bold">เพิ่มรายการผ่อนชำระ / ค่างวด</h3>
+        <button type="button" data-close="instModal" class="close-modal-btn w-8 h-8 rounded-lg hover:bg-[var(--secondary)] text-lg leading-none cursor-pointer">×</button>
+      </div>
+      <form id="instForm" class="space-y-3.5">
+        <input type="hidden" id="instId" />
+        <div class="grid grid-cols-4 gap-3">
+          <div class="col-span-1">
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ไอคอน</label>
+            <input id="instIcon" type="text" value="🚗" class="w-full px-2 py-2 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] text-center" />
+          </div>
+          <div class="col-span-3">
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ชื่อรายการผ่อน *</label>
+            <input id="instName" type="text" required placeholder="เช่น ผ่อนรถ, ผ่อนบ้าน, ผ่อนมือถือ"
+              class="w-full px-3 py-2 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ยอดผ่อนทั้งหมด (บาท) *</label>
+            <input id="instTotal" type="number" step="0.01" min="1" required placeholder="500000"
+              class="w-full px-3 py-2.5 rounded-xl text-base font-bold tabular-nums bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ค่างวดต่อเดือน (บาท) *</label>
+            <input id="instMonthly" type="number" step="0.01" min="1" required placeholder="5000"
+              class="w-full px-3 py-2.5 rounded-xl text-base font-bold tabular-nums bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">จ่ายทุกวันที่ (1-31)</label>
+            <input id="instDueDay" type="number" min="1" max="31" value="5"
+              class="w-full px-3 py-2 rounded-xl text-sm tabular-nums bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">หมวดหมู่รายจ่าย</label>
+            <select id="instCategory" class="w-full px-3 py-2 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">กระเป๋าเงินหลัก</label>
+            <select id="instWallet" class="w-full px-3 py-2 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--muted-foreground)] mb-1">หมายเหตุ (ไม่บังคับ)</label>
+          <input id="instNote" type="text" placeholder="เช่น ไฟแนนซ์ / เลขสัญญา / ดอกเบี้ย"
+            class="w-full px-3 py-2 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="instModal" class="close-modal-btn px-4 py-2 rounded-xl text-xs border border-[var(--border)] cursor-pointer">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">บันทึกรายการผ่อน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RECORD INSTALLMENT PAYMENT ==================== -->
+  <div id="instPayModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">บันทึกการชำระงวด</h3>
+          <p id="instPaySubtitle" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+        <button type="button" data-close="instPayModal" class="close-modal-btn w-8 h-8 rounded-lg hover:bg-[var(--secondary)] text-lg leading-none cursor-pointer">×</button>
+      </div>
+      <form id="instPayForm" class="space-y-3.5">
+        <input type="hidden" id="instPayPlanId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ยอดชำระ (บาท) *</label>
+            <input id="instPayAmount" type="number" step="0.01" min="0.01" required
+              class="w-full px-3 py-2.5 rounded-xl text-base font-bold tabular-nums bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">วันที่ชำระ *</label>
+            <input id="instPayDate" type="date" required
+              class="w-full px-3 py-2.5 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--muted-foreground)] mb-1">ชำระจากกระเป๋าเงิน</label>
+          <select id="instPayWallet" class="w-full px-3 py-2 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--muted-foreground)] mb-1">หมายเหตุ (ไม่บังคับ)</label>
+          <input id="instPayNote" type="text" placeholder="เช่น งวดที่ 1, โปะเพิ่ม"
+            class="w-full px-3 py-2 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none">
+          <input id="instPayLogExpense" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded" />
+          <span>ลงเป็นรายจ่ายในบัญชีรายรับ-รายจ่ายด้วย</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="instPayModal" class="close-modal-btn px-4 py-2 rounded-xl text-xs border border-[var(--border)] cursor-pointer">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-[var(--success)] text-white hover:opacity-90 cursor-pointer">ยืนยันชำระ & หักยอด</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs font-medium shadow-lg toast-enter whitespace-nowrap"></div>
 
@@ -898,6 +1029,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.transactions)) {
             if (!Array.isArray(parsed.recurring)) parsed.recurring = [];
+            if (!Array.isArray(parsed.installments)) parsed.installments = [];
             return parsed;
           }
         }
@@ -908,6 +1040,7 @@
         wallets: defaultWallets(),
         goals: defaultGoals(),
         recurring: [],
+        installments: [],
         isSample: true,
         hideBanner: false,
       };
@@ -1636,6 +1769,7 @@
     //  Rendering: Wallets & Savings Goals
     // =========================================================================
     function renderWalletsAndGoals() {
+      renderInstallments();
       const kindIcon = { 'เงินสด': '💵', 'ธนาคาร': '🏦', 'วอลเล็ต': '📱', 'บัตรเครดิต': '💳' };
       document.getElementById('walletsGrid').innerHTML = state.wallets.map(w => {
         const bal = getWalletBalance(w.name);
@@ -1718,6 +1852,209 @@
       if (!confirm('ต้องการลบเป้าหมายนี้ใช่หรือไม่?')) return;
       state.goals = state.goals.filter(g => g.id !== id);
       saveState(); renderAll(); showToast('ลบเป้าหมายแล้ว');
+    }
+
+    // =========================================================================
+    //  Installments / Debt Payoff Tracker
+    // =========================================================================
+    const openInstHistoryIds = new Set();
+
+    function getInstStats(plan) {
+      const total = Number(plan.total) || 0;
+      const monthly = Number(plan.monthly) || 0;
+      const payments = Array.isArray(plan.payments) ? plan.payments : [];
+      const paid = payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const remain = Math.max(0, total - paid);
+      const pct = total > 0 ? Math.min(100, (paid / total) * 100) : 0;
+      const monthsLeft = (remain > 0 && monthly > 0) ? Math.ceil(remain / monthly) : 0;
+      return { total, monthly, payments, paid, remain, pct, monthsLeft };
+    }
+
+    function renderInstallments() {
+      const grid = document.getElementById('installmentsGrid');
+      const sumBar = document.getElementById('instSummaryBar');
+      if (!grid || !sumBar) return;
+      const plans = Array.isArray(state.installments) ? state.installments : [];
+
+      if (plans.length === 0) {
+        sumBar.classList.add('hidden');
+        grid.innerHTML = `<div class="lg:col-span-2 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)]/50 py-6 px-4 text-center text-xs text-[var(--muted-foreground)]">
+          ยังไม่มีรายการผ่อนชำระ — กด <strong>"+ เพิ่มรายการผ่อน"</strong> เช่น ผ่อนรถ 500,000 เดือนละ 5,000 เพื่อติดตามยอดคงเหลือสุทธิ
+        </div>`;
+        return;
+      }
+
+      sumBar.classList.remove('hidden');
+      let sumTotal = 0, sumPaid = 0, sumRemain = 0;
+      plans.forEach(p => {
+        const st = getInstStats(p);
+        sumTotal += st.total;
+        sumPaid += st.paid;
+        sumRemain += st.remain;
+      });
+      document.getElementById('instSumTotal').textContent = fmtTHB(sumTotal);
+      document.getElementById('instSumPaid').textContent = fmtTHB(sumPaid);
+      document.getElementById('instSumRemain').textContent = fmtTHB(sumRemain);
+
+      grid.innerHTML = plans.map(p => {
+        const st = getInstStats(p);
+        const done = st.remain <= 0;
+        const expanded = openInstHistoryIds.has(p.id);
+        const sortedPay = [...st.payments].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const histHtml = sortedPay.length === 0
+          ? `<p class="text-xs text-[var(--muted-foreground)] py-2 text-center">ยังไม่มีประวัติการชำระ</p>`
+          : sortedPay.map(pay => `
+            <div class="flex items-center justify-between gap-2 py-1.5 text-xs border-b border-[var(--border)] last:border-b-0">
+              <div class="min-w-0">
+                <span class="font-medium">${fmtDateTH(pay.date)}</span>
+                ${pay.note ? `<span class="text-[var(--muted-foreground)]"> · ${escapeHTML(pay.note)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-semibold tabular-nums text-[var(--success)]">${fmtTHB(pay.amount)}</span>
+                <button type="button" onclick="deleteInstPayment('${p.id}', '${pay.id}')" class="text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer px-1" title="ลบรายการชำระนี้">×</button>
+              </div>
+            </div>`).join('');
+
+        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-[var(--secondary)] flex items-center justify-center text-xl shrink-0">${p.icon || '💳'}</div>
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold truncate">${escapeHTML(p.name)}</h3>
+                <p class="text-xs text-[var(--muted-foreground)] truncate">เดือนละ ${fmtTHB(st.monthly)} · ทุกวันที่ ${p.dueDay || 1}${p.note ? ' · ' + escapeHTML(p.note) : ''}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="openEditInst('${p.id}')" class="px-1.5 py-0.5 rounded-lg text-xs hover:bg-[var(--secondary)] cursor-pointer" title="แก้ไข">✏️</button>
+              <button type="button" onclick="deleteInst('${p.id}')" class="px-1.5 py-0.5 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--secondary)] cursor-pointer" title="ลบ">🗑️</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 rounded-xl bg-[var(--secondary)]/50 p-2.5 text-center">
+            <div>
+              <p class="text-xs text-[var(--muted-foreground)]">ยอดเต็ม</p>
+              <p class="text-xs sm:text-sm font-bold tabular-nums">${fmtTHB(st.total)}</p>
+            </div>
+            <div>
+              <p class="text-xs text-[var(--muted-foreground)]">จ่ายแล้ว</p>
+              <p class="text-xs sm:text-sm font-bold tabular-nums text-[var(--success)]">${fmtTHB(st.paid)}</p>
+            </div>
+            <div>
+              <p class="text-xs text-[var(--muted-foreground)]">คงเหลือสุทธิ</p>
+              <p class="text-xs sm:text-sm font-bold tabular-nums ${done ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${done ? 'หมดแล้ว!' : fmtTHB(st.remain)}</p>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-[var(--muted-foreground)]">จ่ายแล้ว ${st.payments.length} งวด${done ? '' : ` · เหลือ ~${st.monthsLeft} งวด`}</span>
+              <span class="font-semibold tabular-nums">${st.pct.toFixed(1)}%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+              <div class="h-full rounded-full ${done ? 'bg-[var(--success)]' : 'bg-[var(--primary)]'} transition-all duration-300" style="width:${st.pct}%"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            ${done
+              ? `<div class="flex-1 py-2 rounded-xl text-xs font-semibold text-center bg-[var(--secondary)] text-[var(--success)]">🎉 ชำระครบเรียบร้อยแล้ว!</div>`
+              : `<button type="button" onclick="openPayInst('${p.id}')" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-[var(--success)] text-white hover:opacity-90 cursor-pointer">+ บันทึกชำระงวด</button>`}
+            <button type="button" onclick="toggleInstHistory('${p.id}')" class="px-3 py-2 rounded-xl text-xs font-medium border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">
+              ประวัติ (${st.payments.length}) ${expanded ? '▲' : '▼'}
+            </button>
+          </div>
+
+          ${expanded ? `<div class="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 max-h-52 overflow-y-auto">${histHtml}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    function toggleInstHistory(id) {
+      if (openInstHistoryIds.has(id)) openInstHistoryIds.delete(id);
+      else openInstHistoryIds.add(id);
+      renderInstallments();
+    }
+
+    function populateInstSelects() {
+      const expCats = state.categories.filter(c => c.type === 'รายจ่าย');
+      document.getElementById('instCategory').innerHTML = expCats.map(c => `<option value="${escapeHTML(c.name)}">${c.icon} ${escapeHTML(c.name)}</option>`).join('');
+      const walOpts = state.wallets.map(w => `<option value="${escapeHTML(w.name)}">${escapeHTML(w.name)}</option>`).join('');
+      document.getElementById('instWallet').innerHTML = walOpts;
+      document.getElementById('instPayWallet').innerHTML = walOpts;
+    }
+
+    function openAddInst() {
+      populateInstSelects();
+      document.getElementById('instModalTitle').textContent = 'เพิ่มรายการผ่อนชำระ / ค่างวด';
+      document.getElementById('instId').value = '';
+      document.getElementById('instIcon').value = '🚗';
+      document.getElementById('instName').value = '';
+      document.getElementById('instTotal').value = '';
+      document.getElementById('instMonthly').value = '';
+      document.getElementById('instDueDay').value = new Date().getDate();
+      document.getElementById('instNote').value = '';
+      document.getElementById('instModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('instName').focus(), 50);
+    }
+
+    function openEditInst(id) {
+      const p = (state.installments || []).find(x => x.id === id);
+      if (!p) return;
+      populateInstSelects();
+      document.getElementById('instModalTitle').textContent = 'แก้ไขรายการผ่อนชำระ';
+      document.getElementById('instId').value = p.id;
+      document.getElementById('instIcon').value = p.icon || '💳';
+      document.getElementById('instName').value = p.name;
+      document.getElementById('instTotal').value = p.total;
+      document.getElementById('instMonthly').value = p.monthly;
+      document.getElementById('instDueDay').value = p.dueDay || 1;
+      document.getElementById('instCategory').value = p.category || 'อื่นๆ';
+      document.getElementById('instWallet').value = p.wallet || (state.wallets[0]?.name || 'เงินสด');
+      document.getElementById('instNote').value = p.note || '';
+      document.getElementById('instModal').classList.remove('hidden');
+    }
+
+    function deleteInst(id) {
+      const p = (state.installments || []).find(x => x.id === id);
+      if (!p) return;
+      if (!confirm(`ลบรายการผ่อน "${p.name}" ใช่หรือไม่? (รายการรายจ่ายที่เคยลงในบัญชีแล้วจะยังอยู่)`)) return;
+      state.installments = state.installments.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('ลบรายการผ่อนแล้ว');
+    }
+
+    function openPayInst(id) {
+      const p = (state.installments || []).find(x => x.id === id);
+      if (!p) return;
+      populateInstSelects();
+      const st = getInstStats(p);
+      const suggest = st.remain > 0 ? Math.min(st.monthly || st.remain, st.remain) : st.monthly;
+      document.getElementById('instPayPlanId').value = p.id;
+      document.getElementById('instPaySubtitle').textContent = `${p.icon || '💳'} ${p.name} · คงเหลือสุทธิ ${fmtTHB(st.remain)}`;
+      document.getElementById('instPayAmount').value = suggest;
+      document.getElementById('instPayDate').value = toISODate(new Date());
+      document.getElementById('instPayWallet').value = p.wallet || (state.wallets[0]?.name || 'เงินสด');
+      document.getElementById('instPayNote').value = `งวดที่ ${st.payments.length + 1}`;
+      document.getElementById('instPayLogExpense').checked = true;
+      document.getElementById('instPayModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('instPayAmount').focus(), 50);
+    }
+
+    function deleteInstPayment(planId, payId) {
+      const p = (state.installments || []).find(x => x.id === planId);
+      if (!p) return;
+      const pay = (p.payments || []).find(x => x.id === payId);
+      if (!pay) return;
+      if (!confirm(`ลบประวัติชำระ ${fmtTHB(pay.amount)} วันที่ ${fmtDateTH(pay.date)}? (ยอดคงเหลือสุทธิจะถูกปรับกลับ)`)) return;
+      p.payments = p.payments.filter(x => x.id !== payId);
+      if (pay.txId) {
+        state.transactions = state.transactions.filter(t => t.id !== pay.txId);
+        syncDeleteOne(pay.txId);
+      }
+      saveState();
+      renderAll();
+      showToast('ลบประวัติการชำระและปรับยอดคงเหลือแล้ว');
     }
 
     // =========================================================================
@@ -2390,9 +2727,93 @@
       });
       document.getElementById('btnResetAll').addEventListener('click', () => {
         if (!confirm('คุณแน่ใจหรือไม่ว่าต้องการล้างรายการทั้งหมด? แนะนำให้สำรองข้อมูลก่อน')) return;
-        state = { transactions: [], categories: defaultCategories(), wallets: defaultWallets(), goals: [], recurring: [], isSample: false, hideBanner: true };
+        state = { transactions: [], categories: defaultCategories(), wallets: defaultWallets(), goals: [], recurring: [], installments: [], isSample: false, hideBanner: true };
         saveState(); renderAll();
         showToast('ล้างข้อมูลทั้งหมดเรียบร้อย');
+      });
+
+      // Installment / Debt Payoff Controls
+      document.getElementById('btnOpenAddInst').addEventListener('click', openAddInst);
+      document.getElementById('instForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const existingId = document.getElementById('instId').value;
+        const total = Math.max(1, Number(document.getElementById('instTotal').value) || 0);
+        const monthly = Math.max(1, Number(document.getElementById('instMonthly').value) || 0);
+        if (!Array.isArray(state.installments)) state.installments = [];
+        const existing = existingId ? state.installments.find(x => x.id === existingId) : null;
+        const plan = {
+          id: existingId || ('I' + Date.now().toString(36).toUpperCase()),
+          name: document.getElementById('instName').value.trim(),
+          icon: document.getElementById('instIcon').value.trim() || '💳',
+          total,
+          monthly,
+          dueDay: Math.max(1, Math.min(31, Number(document.getElementById('instDueDay').value) || 1)),
+          category: document.getElementById('instCategory').value || 'อื่นๆ',
+          wallet: document.getElementById('instWallet').value || (state.wallets[0]?.name || 'เงินสด'),
+          note: document.getElementById('instNote').value.trim(),
+          payments: existing && Array.isArray(existing.payments) ? existing.payments : [],
+        };
+        if (existing) {
+          const idx = state.installments.findIndex(x => x.id === existingId);
+          state.installments[idx] = plan;
+          showToast(`อัปเดตรายการผ่อน "${plan.name}" แล้ว`);
+        } else {
+          state.installments.push(plan);
+          showToast(`เพิ่มรายการผ่อน "${plan.name}" เรียบร้อย`);
+        }
+        saveState();
+        document.getElementById('instModal').classList.add('hidden');
+        renderAll();
+      });
+
+      document.getElementById('instPayForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const planId = document.getElementById('instPayPlanId').value;
+        const plan = (state.installments || []).find(x => x.id === planId);
+        if (!plan) return;
+        const amount = Number(document.getElementById('instPayAmount').value) || 0;
+        const date = document.getElementById('instPayDate').value || toISODate(new Date());
+        const wallet = document.getElementById('instPayWallet').value || plan.wallet || (state.wallets[0]?.name || 'เงินสด');
+        const note = document.getElementById('instPayNote').value.trim();
+        const logExp = document.getElementById('instPayLogExpense').checked;
+        if (amount <= 0) { showToast('กรุณากรอกยอดชำระให้ถูกต้อง'); return; }
+
+        let txId = '';
+        if (logExp) {
+          txId = genTxId();
+          const tx = {
+            id: txId,
+            date,
+            type: 'รายจ่าย',
+            category: plan.category || 'อื่นๆ',
+            wallet,
+            toWallet: '',
+            title: `${plan.name}${note ? ' (' + note + ')' : ''}`,
+            amount,
+            note: `ชำระค่างวด ${plan.name}`,
+            tag: 'ผ่อนชำระ',
+          };
+          state.transactions.push(tx);
+          syncPushOne(tx);
+        }
+
+        if (!Array.isArray(plan.payments)) plan.payments = [];
+        plan.payments.push({
+          id: 'P' + Date.now().toString(36).toUpperCase(),
+          date,
+          amount,
+          wallet,
+          note,
+          txId,
+        });
+        openInstHistoryIds.add(plan.id);
+        saveState();
+        document.getElementById('instPayModal').classList.add('hidden');
+        renderAll();
+        const st = getInstStats(plan);
+        showToast(st.remain <= 0
+          ? `🎉 ชำระ "${plan.name}" ครบยอดแล้ว!`
+          : `บันทึกชำระ ${fmtTHB(amount)} แล้ว (คงเหลือสุทธิ ${fmtTHB(st.remain)})`);
       });
 
       // Recurring Monthly Controls
@@ -2456,7 +2877,7 @@
       });
 
       // Close modals on backdrop click
-      ['txModal', 'recModal', 'catModal', 'walletModal', 'goalModal'].forEach(id => {
+      ['txModal', 'recModal', 'catModal', 'walletModal', 'goalModal', 'instModal', 'instPayModal'].forEach(id => {
         document.getElementById(id).addEventListener('click', e => {
           if (e.target.id === id) document.getElementById(id).classList.add('hidden');
         });
