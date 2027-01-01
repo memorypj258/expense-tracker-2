@@ -34,28 +34,47 @@
       --chart-5: #e11d48;
       --chart-6: #0891b2;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --background: #0b1120;
-        --card: #111827;
-        --secondary: #1e293b;
-        --border: #334155;
-        --foreground: #f1f5f9;
-        --muted-foreground: #94a3b8;
-        --placeholder: #64748b;
-        --primary: #60a5fa;
-        --primary-foreground: #0f172a;
-        --link: #38bdf8;
-        --success: #10b981;
-        --warning: #f59e0b;
-        --error: #f87171;
-        --chart-1: #14b8a6;
-        --chart-2: #38bdf8;
-        --chart-3: #f59e0b;
-        --chart-4: #a78bfa;
-        --chart-5: #fb7185;
-        --chart-6: #22d3ee;
-      }
+    html[data-theme="dark"] {
+      --background: #0b1120;
+      --card: #111827;
+      --secondary: #1e293b;
+      --border: #283548;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #60a5fa;
+      --primary-foreground: #0f172a;
+      --link: #38bdf8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-1: #14b8a6;
+      --chart-2: #38bdf8;
+      --chart-3: #f59e0b;
+      --chart-4: #a78bfa;
+      --chart-5: #fb7185;
+      --chart-6: #22d3ee;
+    }
+    html[data-theme="light"] {
+      --background: #f1f5f9;
+      --card: #ffffff;
+      --secondary: #f1f5f9;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --link: #0284c7;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #0f766e;
+      --chart-2: #0284c7;
+      --chart-3: #d97706;
+      --chart-4: #7c3aed;
+      --chart-5: #e11d48;
+      --chart-6: #0891b2;
     }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Roboto, sans-serif; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -64,32 +83,38 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
-    .fade-in { animation: fadeIn 0.18s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     input[type="number"] { -moz-appearance: textfield; }
     .toast-enter { animation: toastIn 0.22s ease-out; }
     @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .card-soft { box-shadow: 0 2px 10px -2px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05); }
+    .fab-shadow { box-shadow: 0 8px 22px -4px rgba(37, 99, 235, 0.55); }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen transition-colors duration-200">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur-md border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center text-lg shrink-0 font-bold">฿</div>
+        <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center text-lg shrink-0 font-bold shadow-sm">฿</div>
         <div class="min-w-0">
           <h1 class="text-base font-bold leading-tight truncate">กระเป๋าตังค์ส่วนตัว</h1>
-          <p class="text-xs text-[var(--muted-foreground)] truncate">ซิงก์โครงสร้างตรงกับ Google Sheets รายรับรายจ่าย</p>
+          <p class="hidden sm:block text-xs text-[var(--muted-foreground)] truncate">จัดการรายรับ รายจ่าย งบประมาณ และค่างวดในที่เดียว</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnTogglePrivacy" type="button" title="ซ่อน/แสดงยอดเงิน"
+          class="w-9 h-9 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] flex items-center justify-center text-sm transition cursor-pointer">👁️</button>
+        <button id="btnToggleTheme" type="button" title="สลับโหมดสว่าง/มืด"
+          class="w-9 h-9 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] flex items-center justify-center text-sm transition cursor-pointer">🌙</button>
         <button id="btnOpenAdd" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
           <span class="text-base leading-none">+</span>
           <span>จดรายการ</span>
         </button>
@@ -132,20 +157,20 @@
         <button id="btnAllPeriod" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ml-1 border-l border-[var(--border)]">ทั้งหมด</button>
       </div>
 
-      <!-- Quick Add Templates -->
-      <div class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
+      <!-- Quick Add Templates (Customizable) -->
+      <div id="quickTplBar" class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
         <span class="text-xs text-[var(--muted-foreground)] shrink-0 mr-0.5">จดด่วน:</span>
-        <button data-tpl="coffee" class="tpl-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">☕ กาแฟ ฿65</button>
-        <button data-tpl="lunch" class="tpl-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">🍜 ข้าวกลางวัน ฿80</button>
-        <button data-tpl="transport" class="tpl-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">🚆 เดินทาง ฿45</button>
+        <div id="quickTplChips" class="flex items-center gap-1.5"></div>
+        <button id="btnOpenTplModal" type="button" title="ปรับแต่งปุ่มจดด่วน"
+          class="shrink-0 w-7 h-7 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] flex items-center justify-center transition cursor-pointer">⚙️</button>
       </div>
     </div>
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
-    <section id="view-dashboard" class="space-y-5 fade-in">
+    <section id="view-dashboard" class="space-y-4 sm:space-y-5 fade-in">
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-1">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-1 card-soft">
           <div class="flex items-center justify-between">
             <span class="text-xs text-[var(--muted-foreground)] font-medium">รายรับรวม</span>
             <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--success)] font-medium">↑ รับ</span>
@@ -154,7 +179,7 @@
           <p id="kpiIncomeCount" class="text-xs text-[var(--muted-foreground)]">0 รายการ</p>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-1">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-1 card-soft">
           <div class="flex items-center justify-between">
             <span class="text-xs text-[var(--muted-foreground)] font-medium">รายจ่ายรวม</span>
             <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--error)] font-medium">↓ จ่าย</span>
@@ -163,7 +188,7 @@
           <p id="kpiExpenseCount" class="text-xs text-[var(--muted-foreground)]">0 รายการ</p>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-1">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-1 card-soft">
           <div class="flex items-center justify-between">
             <span class="text-xs text-[var(--muted-foreground)] font-medium">คงเหลือสุทธิ</span>
             <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--foreground)] font-medium">สุทธิ</span>
@@ -172,7 +197,7 @@
           <p id="kpiTotalWallets" class="text-xs text-[var(--muted-foreground)]">สินทรัพย์รวม ฿0</p>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-1">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-1 card-soft">
           <div class="flex items-center justify-between">
             <span class="text-xs text-[var(--muted-foreground)] font-medium">อัตราการออม</span>
             <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--link)] font-medium">%</span>
@@ -180,6 +205,43 @@
           <p id="kpiSavingRate" class="text-xl sm:text-2xl font-bold tabular-nums text-[var(--link)]">0%</p>
           <p id="kpiBudgetStatus" class="text-xs text-[var(--muted-foreground)]">งบประมาณเดือนนี้ปกติ</p>
         </div>
+      </div>
+
+      <!-- Daily Smart Strip (Today's Spend & Safe Daily Allowance) -->
+      <div id="dailySmartStrip" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-3.5 py-3 flex items-center gap-2.5 card-soft">
+          <div class="w-9 h-9 rounded-xl bg-[var(--secondary)] flex items-center justify-center text-base shrink-0">⚡</div>
+          <div class="min-w-0">
+            <p class="text-xs text-[var(--muted-foreground)] truncate">วันนี้จ่ายไป</p>
+            <p id="smartTodaySpend" class="text-sm sm:text-base font-bold tabular-nums text-[var(--error)]">฿0</p>
+          </div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-3.5 py-3 flex items-center gap-2.5 card-soft">
+          <div class="w-9 h-9 rounded-xl bg-[var(--secondary)] flex items-center justify-center text-base shrink-0">💡</div>
+          <div class="min-w-0">
+            <p class="text-xs text-[var(--muted-foreground)] truncate">เหลือใช้ได้/วัน</p>
+            <p id="smartDailyAllow" class="text-sm sm:text-base font-bold tabular-nums text-[var(--success)]">฿0</p>
+          </div>
+        </div>
+        <div id="smartDebtBox" class="hidden col-span-2 sm:col-span-1 bg-[var(--card)] border border-[var(--border)] rounded-2xl px-3.5 py-3 flex items-center justify-between gap-2 card-soft">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[var(--secondary)] flex items-center justify-center text-base shrink-0">💳</div>
+            <div class="min-w-0">
+              <p class="text-xs text-[var(--muted-foreground)] truncate">ค่างวดคงเหลือ</p>
+              <p id="smartDebtRemain" class="text-sm sm:text-base font-bold tabular-nums">฿0</p>
+            </div>
+          </div>
+          <button type="button" data-goto="wallets" class="goto-btn text-xs font-medium text-[var(--link)] hover:underline shrink-0 cursor-pointer">ดู →</button>
+        </div>
+      </div>
+
+      <!-- Upcoming Installment Alert Card (shown when unpaid installments exist) -->
+      <div id="upcomingInstCard" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 card-soft space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold flex items-center gap-1.5">⏰ ค่างวดที่กำลังจะถึง</h2>
+          <button type="button" data-goto="wallets" class="goto-btn text-xs font-medium text-[var(--link)] hover:underline cursor-pointer">จัดการค่างวด →</button>
+        </div>
+        <div id="upcomingInstList" class="space-y-2"></div>
       </div>
 
       <!-- Charts Row -->
@@ -509,6 +571,12 @@
     </section>
 
   </main>
+
+  <!-- Floating Action Button (Mobile one-hand quick add) -->
+  <button id="btnMobileFab" type="button" aria-label="จดรายการใหม่"
+    class="sm:hidden fixed right-4 bottom-20 z-40 w-14 h-14 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-3xl font-light flex items-center justify-center fab-shadow active:scale-95 transition cursor-pointer">
+    +
+  </button>
 
   <!-- Sticky Bottom Navigation Bar (Mobile) -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--card)] border-t border-[var(--border)] pb-safe">
@@ -919,6 +987,35 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: CUSTOMIZE QUICK-ADD TEMPLATES ==================== -->
+  <div id="tplModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">ปรับแต่งปุ่มจดด่วน</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">เพิ่มรายการที่ใช้บ่อยเพื่อแตะจดได้ในคลิกเดียว</p>
+        </div>
+        <button type="button" data-close="tplModal" class="close-modal-btn w-8 h-8 rounded-lg hover:bg-[var(--secondary)] text-lg leading-none cursor-pointer">×</button>
+      </div>
+      <div id="tplManageList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      <form id="tplForm" class="space-y-3 pt-2 border-t border-[var(--border)]">
+        <p class="text-xs font-semibold">เพิ่มปุ่มจดด่วนใหม่</p>
+        <div class="grid grid-cols-4 gap-2">
+          <input id="tplIcon" type="text" value="☕" class="px-2 py-2 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] text-center" />
+          <input id="tplLabel" type="text" required placeholder="ชื่อ เช่น ชานม" class="col-span-3 px-3 py-2 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="tplAmount" type="number" step="0.01" min="1" required placeholder="ราคา (บาท)" class="px-3 py-2 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          <select id="tplCategory" class="px-3 py-2 rounded-xl text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></select>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close="tplModal" class="close-modal-btn px-4 py-2 rounded-xl text-xs border border-[var(--border)] cursor-pointer">ปิด</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">+ เพิ่มปุ่ม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs font-medium shadow-lg toast-enter whitespace-nowrap"></div>
 
@@ -1030,6 +1127,7 @@
           if (parsed && Array.isArray(parsed.transactions)) {
             if (!Array.isArray(parsed.recurring)) parsed.recurring = [];
             if (!Array.isArray(parsed.installments)) parsed.installments = [];
+            if (!Array.isArray(parsed.templates)) parsed.templates = defaultTemplates();
             return parsed;
           }
         }
@@ -1041,6 +1139,7 @@
         goals: defaultGoals(),
         recurring: [],
         installments: [],
+        templates: defaultTemplates(),
         isSample: true,
         hideBanner: false,
       };
@@ -1069,6 +1168,43 @@
       const str = abs.toLocaleString('th-TH', { minimumFractionDigits: abs % 1 !== 0 ? 2 : 0, maximumFractionDigits: 2 });
       return (val < 0 ? '-฿' : '฿') + str;
     };
+
+    function defaultTemplates() {
+      return [
+        { icon: '☕', label: 'กาแฟ', amount: 65, category: 'อาหารและเครื่องดื่ม', type: 'รายจ่าย', tag: 'กาแฟ' },
+        { icon: '🍜', label: 'ข้าวกลางวัน', amount: 80, category: 'อาหารและเครื่องดื่ม', type: 'รายจ่าย', tag: 'ทำงาน' },
+        { icon: '🚆', label: 'เดินทาง', amount: 45, category: 'การเดินทาง/น้ำมัน', type: 'รายจ่าย', tag: 'เดินทาง' },
+      ];
+    }
+
+    const PREF_KEY = STORAGE_KEY + '_ui_pref';
+    let uiPref = { theme: '', privacy: false };
+    try {
+      const savedPref = JSON.parse(localStorage.getItem(PREF_KEY) || 'null');
+      if (savedPref) uiPref = { ...uiPref, ...savedPref };
+    } catch (e) {}
+
+    function saveUiPref() {
+      try { localStorage.setItem(PREF_KEY, JSON.stringify(uiPref)); } catch (e) {}
+    }
+
+    function applyThemePref() {
+      let t = uiPref.theme;
+      if (!t) {
+        t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+      const btn = document.getElementById('btnToggleTheme');
+      if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+    }
+
+    function applyPrivacyBtn() {
+      const btn = document.getElementById('btnTogglePrivacy');
+      if (btn) btn.textContent = uiPref.privacy ? '🙈' : '👁️';
+    }
+
+    const fmtMask = (n) => uiPref.privacy ? '฿ •••••' : fmtTHB(n);
+    applyThemePref();
 
     const fmtDateTH = (iso) => {
       if (!iso) return '-';
@@ -1173,14 +1309,14 @@
       const saveRate = totalIn > 0 ? (net / totalIn) * 100 : 0;
       const totalAssets = state.wallets.reduce((s, w) => s + getWalletBalance(w.name), 0);
 
-      document.getElementById('kpiIncome').textContent = fmtTHB(totalIn);
+      document.getElementById('kpiIncome').textContent = fmtMask(totalIn);
       document.getElementById('kpiIncomeCount').textContent = `${incomes.length} รายการ`;
-      document.getElementById('kpiExpense').textContent = fmtTHB(totalOut);
+      document.getElementById('kpiExpense').textContent = fmtMask(totalOut);
       document.getElementById('kpiExpenseCount').textContent = `${expenses.length} รายการ`;
       const balEl = document.getElementById('kpiBalance');
-      balEl.textContent = fmtTHB(net);
+      balEl.textContent = fmtMask(net);
       balEl.className = `text-xl sm:text-2xl font-bold tabular-nums ${net >= 0 ? 'text-[var(--foreground)]' : 'text-[var(--error)]'}`;
-      document.getElementById('kpiTotalWallets').textContent = `สินทรัพย์รวม ${fmtTHB(totalAssets)}`;
+      document.getElementById('kpiTotalWallets').textContent = `สินทรัพย์รวม ${fmtMask(totalAssets)}`;
       document.getElementById('kpiSavingRate').textContent = `${saveRate.toFixed(1)}%`;
 
       const overBudgetCount = state.categories.filter(c => c.type === 'รายจ่าย' && c.budget > 0).filter(c => {
@@ -1195,6 +1331,8 @@
       renderDonutChart(expenses);
       renderRecentList(txs);
       renderDashboardBudgets(expenses);
+      renderDailySmartStrip(expenses);
+      renderUpcomingInstallments();
     }
 
     function renderBarChart() {
@@ -1781,7 +1919,7 @@
             </div>
             <button onclick="deleteWallet('${w.id}')" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer" title="ลบกระเป๋าเงิน">×</button>
           </div>
-          <p class="text-2xl font-bold tabular-nums ${bal < 0 ? 'text-[var(--error)]' : 'text-[var(--foreground)]'}">${fmtTHB(bal)}</p>
+          <p class="text-2xl font-bold tabular-nums ${bal < 0 ? 'text-[var(--error)]' : 'text-[var(--foreground)]'}">${fmtMask(bal)}</p>
           <div class="flex items-center gap-2 pt-2 border-t border-[var(--border)]">
             <label class="text-xs text-[var(--muted-foreground)] shrink-0">ยอดยกมา:</label>
             <input type="number" step="0.01" value="${w.initial}" onchange="updateWalletInitial('${w.id}', this.value)"
@@ -2415,9 +2553,128 @@
     // =========================================================================
     //  Main Render & Event Bindings
     // =========================================================================
+    function renderDailySmartStrip(expenses) {
+      const todayISO = toISODate(new Date());
+      const todaySpend = state.transactions
+        .filter(t => t.type === 'รายจ่าย' && t.date === todayISO)
+        .reduce((s, t) => s + Number(t.amount), 0);
+      const todayEl = document.getElementById('smartTodaySpend');
+      if (todayEl) todayEl.textContent = fmtMask(todaySpend);
+
+      const d = new Date();
+      const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      const daysLeft = Math.max(1, daysInMonth - d.getDate() + 1);
+      const totalBudget = state.categories.filter(c => c.type === 'รายจ่าย').reduce((s, c) => s + (Number(c.budget) || 0), 0);
+      const thisYM = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const thisMonthExp = state.transactions
+        .filter(t => t.type === 'รายจ่าย' && (t.date || '').startsWith(thisYM))
+        .reduce((s, t) => s + Number(t.amount), 0);
+      const remainBudget = totalBudget - thisMonthExp;
+      const dailyAllow = remainBudget / daysLeft;
+      const dailyEl = document.getElementById('smartDailyAllow');
+      if (dailyEl) {
+        dailyEl.textContent = totalBudget > 0 ? fmtMask(Math.max(0, dailyAllow)) : 'ยังไม่ตั้งงบ';
+        dailyEl.className = `text-sm sm:text-base font-bold tabular-nums ${dailyAllow < 0 ? 'text-[var(--error)]' : 'text-[var(--success)]'}`;
+      }
+
+      const debtBox = document.getElementById('smartDebtBox');
+      const debtEl = document.getElementById('smartDebtRemain');
+      const totalRemain = (state.installments || []).reduce((s, p) => s + getInstStats(p).remain, 0);
+      if (debtBox && debtEl) {
+        debtBox.classList.toggle('hidden', totalRemain <= 0);
+        debtEl.textContent = fmtMask(totalRemain);
+      }
+    }
+
+    function renderUpcomingInstallments() {
+      const card = document.getElementById('upcomingInstCard');
+      const listEl = document.getElementById('upcomingInstList');
+      if (!card || !listEl) return;
+      const todayDay = new Date().getDate();
+      const active = (state.installments || [])
+        .map(p => ({ p, st: getInstStats(p) }))
+        .filter(x => x.st.remain > 0)
+        .map(x => {
+          const due = Number(x.p.dueDay) || 1;
+          let diff = due - todayDay;
+          if (diff < 0) diff += 30;
+          return { ...x, diff, due };
+        })
+        .sort((a, b) => a.diff - b.diff)
+        .slice(0, 3);
+
+      if (active.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      listEl.innerHTML = active.map(({ p, st, diff, due }) => {
+        const dueLabel = diff === 0 ? 'ครบกำหนดวันนี้!' : (diff <= 5 ? `อีก ${diff} วัน (วันที่ ${due})` : `ทุกวันที่ ${due}`);
+        const badgeCls = diff <= 3 ? 'text-[var(--warning)] font-semibold' : 'text-[var(--muted-foreground)]';
+        return `<div class="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-lg shrink-0">${p.icon || '💳'}</span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold truncate">${escapeHTML(p.name)}</p>
+              <p class="text-xs ${badgeCls} truncate">${dueLabel} · คงเหลือ ${fmtMask(st.remain)}</p>
+            </div>
+          </div>
+          <button type="button" onclick="openPayInst('${p.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--success)] text-white hover:opacity-90 cursor-pointer">จ่าย ${fmtTHB(Math.min(st.monthly || st.remain, st.remain))}</button>
+        </div>`;
+      }).join('');
+    }
+
+    function renderQuickTemplates() {
+      const box = document.getElementById('quickTplChips');
+      if (!box) return;
+      const tpls = Array.isArray(state.templates) ? state.templates : defaultTemplates();
+      box.innerHTML = tpls.map((t, i) => `
+        <button type="button" onclick="useQuickTemplate(${i})" class="shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] active:scale-95 transition cursor-pointer card-soft">${escapeHTML(t.icon || '⚡')} ${escapeHTML(t.label)} ${fmtTHB(t.amount)}</button>
+      `).join('');
+    }
+
+    function useQuickTemplate(idx) {
+      const tpls = Array.isArray(state.templates) ? state.templates : defaultTemplates();
+      const t = tpls[idx];
+      if (!t) return;
+      openAddTx({ type: t.type || 'รายจ่าย', amount: t.amount, category: t.category, title: t.label, tag: t.tag || '' });
+    }
+
+    function openTplModal() {
+      const expCats = state.categories.filter(c => c.type === 'รายจ่าย');
+      document.getElementById('tplCategory').innerHTML = expCats.map(c => `<option value="${escapeHTML(c.name)}">${c.icon} ${escapeHTML(c.name)}</option>`).join('');
+      renderTplManageList();
+      document.getElementById('tplModal').classList.remove('hidden');
+    }
+
+    function renderTplManageList() {
+      const box = document.getElementById('tplManageList');
+      if (!box) return;
+      const tpls = Array.isArray(state.templates) ? state.templates : [];
+      if (tpls.length === 0) {
+        box.innerHTML = `<p class="text-xs text-[var(--muted-foreground)] text-center py-3">ยังไม่มีปุ่มจดด่วน</p>`;
+        return;
+      }
+      box.innerHTML = tpls.map((t, i) => `
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs">
+          <span class="font-medium truncate">${escapeHTML(t.icon || '⚡')} ${escapeHTML(t.label)} · ${fmtTHB(t.amount)}</span>
+          <button type="button" onclick="deleteQuickTemplate(${i})" class="text-[var(--error)] hover:underline cursor-pointer shrink-0">ลบ</button>
+        </div>`).join('');
+    }
+
+    function deleteQuickTemplate(idx) {
+      if (!Array.isArray(state.templates)) return;
+      state.templates.splice(idx, 1);
+      saveState();
+      renderQuickTemplates();
+      renderTplManageList();
+      showToast('ลบปุ่มจดด่วนแล้ว');
+    }
+
     function renderAll() {
       renderTabs();
       renderPeriodLabel();
+      renderQuickTemplates();
       if (activeTab === 'dashboard') renderDashboard();
       if (activeTab === 'transactions') renderTransactions();
       if (activeTab === 'budgets') renderBudgets();
@@ -2457,14 +2714,42 @@
         renderAll();
       });
 
-      // Quick templates
-      const templates = {
-        coffee: { type: 'รายจ่าย', amount: 65, category: 'อาหารและเครื่องดื่ม', title: 'กาแฟประจำวัน', tag: 'กาแฟ' },
-        lunch: { type: 'รายจ่าย', amount: 80, category: 'อาหารและเครื่องดื่ม', title: 'อาหารกลางวัน', tag: 'ทำงาน' },
-        transport: { type: 'รายจ่าย', amount: 45, category: 'การเดินทาง/น้ำมัน', title: 'ค่าเดินทาง/รถไฟฟ้า', tag: 'เดินทาง' },
-      };
-      document.querySelectorAll('.tpl-btn').forEach(btn => {
-        btn.addEventListener('click', () => openAddTx(templates[btn.dataset.tpl]));
+      // Header Theme & Privacy & Mobile FAB
+      applyPrivacyBtn();
+      document.getElementById('btnToggleTheme').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+        uiPref.theme = cur === 'dark' ? 'light' : 'dark';
+        saveUiPref();
+        applyThemePref();
+        if (activeTab === 'dashboard') renderDashboard();
+      });
+      document.getElementById('btnTogglePrivacy').addEventListener('click', () => {
+        uiPref.privacy = !uiPref.privacy;
+        saveUiPref();
+        applyPrivacyBtn();
+        renderAll();
+      });
+      document.getElementById('btnMobileFab').addEventListener('click', () => openAddTx());
+
+      // Customizable Quick-Add Templates
+      document.getElementById('btnOpenTplModal').addEventListener('click', openTplModal);
+      document.getElementById('tplForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!Array.isArray(state.templates)) state.templates = [];
+        state.templates.push({
+          icon: document.getElementById('tplIcon').value.trim() || '⚡',
+          label: document.getElementById('tplLabel').value.trim(),
+          amount: Number(document.getElementById('tplAmount').value) || 0,
+          category: document.getElementById('tplCategory').value || 'อื่นๆ',
+          type: 'รายจ่าย',
+          tag: 'จดด่วน',
+        });
+        saveState();
+        document.getElementById('tplLabel').value = '';
+        document.getElementById('tplAmount').value = '';
+        renderQuickTemplates();
+        renderTplManageList();
+        showToast('เพิ่มปุ่มจดด่วนเรียบร้อย');
       });
 
       // Sample banner buttons
@@ -2877,7 +3162,7 @@
       });
 
       // Close modals on backdrop click
-      ['txModal', 'recModal', 'catModal', 'walletModal', 'goalModal', 'instModal', 'instPayModal'].forEach(id => {
+      ['txModal', 'recModal', 'catModal', 'walletModal', 'goalModal', 'instModal', 'instPayModal', 'tplModal'].forEach(id => {
         document.getElementById(id).addEventListener('click', e => {
           if (e.target.id === id) document.getElementById(id).classList.add('hidden');
         });

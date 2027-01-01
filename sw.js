@@ -1,4 +1,4 @@
-const CACHE_NAME = 'expense-tracker-p2-v2';
+const CACHE_NAME = 'expense-tracker-p2-v3';
 const ASSETS = [
   './',
   './index.html',
